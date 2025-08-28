@@ -5,14 +5,17 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 import { RepoManager } from './repo-manager.js';
-import { RepoOpenParams, RepoTreeResult, RepoSearchResult, RepoAskResult } from './types.js';
+import { ReportGenerator } from './report-generator.js';
+import { RepoOpenParams, RepoTreeResult, RepoSearchResult, RepoAskResult, RepositoryReport } from './types.js';
 
 class GitHubReaderMCPServer {
   private server: Server;
   private repoManager: RepoManager;
+  private reportGenerator: ReportGenerator;
 
   constructor() {
     this.repoManager = new RepoManager(process.env.GITHUB_TOKEN);
+    this.reportGenerator = new ReportGenerator();
     this.server = new Server({
       name: 'github-reader-mcp',
       version: '1.0.0',
@@ -154,6 +157,20 @@ class GitHubReaderMCPServer {
               },
               required: ['repoId', 'question']
             }
+          },
+          {
+            name: 'repo_report',
+            description: 'Generate a comprehensive repository analysis report',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                repoId: {
+                  type: 'string',
+                  description: 'Repository ID returned by repo_open'
+                }
+              },
+              required: ['repoId']
+            }
           }
         ]
       };
@@ -182,6 +199,9 @@ class GitHubReaderMCPServer {
 
           case 'repo_ask':
             return await this.handleRepoAsk(args as { repoId: string; question: string });
+
+          case 'repo_report':
+            return await this.handleRepoReport(args as { repoId: string });
 
           default:
             throw new Error(`Unknown tool: ${name}`);
@@ -317,7 +337,14 @@ class GitHubReaderMCPServer {
       throw new Error(`Repository ${args.repoId} not found. Use repo_open first.`);
     }
 
-    // Search for relevant files
+    // 优先在文档和示例中搜索
+    const docFiles = repo.files.filter(f => 
+      f.path.toLowerCase().includes('readme') || 
+      f.path.toLowerCase().includes('docs') || 
+      f.path.toLowerCase().includes('examples')
+    );
+
+    // 搜索相关文件
     const searchResults = repo.searchIndex.search(args.question, {
       limit: 5
     });
@@ -331,10 +358,11 @@ class GitHubReaderMCPServer {
       };
     });
 
-    // Simple answer generation (in a real implementation, this would use an LLM)
-    const answer = `Based on the repository content, here are the most relevant files for your question "${args.question}":\n\n` +
-      context.map((c: any) => `- ${c.path} (relevance: ${c.relevance.toFixed(2)})`).join('\n') +
-      '\n\nPlease review these files for detailed information.';
+    // 生成答案
+    const answer = `基于仓库内容，以下是关于"${args.question}"的相关信息：\n\n` +
+      context.map((c: any) => `**${c.path}** (相关性: ${c.relevance.toFixed(2)})\n${c.content}`).join('\n\n') +
+      '\n\n**建议继续阅读**: ' + 
+      docFiles.slice(0, 3).map(f => f.path).join(', ');
 
     const result: RepoAskResult = {
       context,
@@ -346,6 +374,43 @@ class GitHubReaderMCPServer {
         {
           type: 'text',
           text: JSON.stringify(result, null, 2)
+        }
+      ]
+    };
+  }
+
+  private async handleRepoReport(args: { repoId: string }) {
+    const repo = this.repoManager.getRepo(args.repoId);
+    if (!repo) {
+      throw new Error(`Repository ${args.repoId} not found. Use repo_open first.`);
+    }
+
+    const report = this.reportGenerator.generateReport(repo);
+
+    // 格式化为 Markdown
+    let markdown = `# ${repo.metadata.owner}/${repo.metadata.repo} 项目分析报告\n\n`;
+    markdown += `## 项目一句话总结\n\n${report.projectSummary}\n\n`;
+
+    for (const section of report.sections) {
+      markdown += `## ${section.title}\n\n${section.content}\n\n`;
+      if (section.sourceFiles.length > 0) {
+        markdown += `**引用文件**: ${section.sourceFiles.join(', ')}\n\n`;
+      }
+      markdown += `---\n\n`;
+    }
+
+    markdown += `## 报告元数据\n\n`;
+    markdown += `- 总文件数: ${report.metadata.totalFiles}\n`;
+    markdown += `- 已分析文件数: ${report.metadata.analyzedFiles}\n`;
+    if (report.metadata.missingInfo.length > 0) {
+      markdown += `- 缺失信息: ${report.metadata.missingInfo.join(', ')}\n`;
+    }
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: markdown
         }
       ]
     };

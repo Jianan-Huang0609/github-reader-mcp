@@ -70,3 +70,19 @@ export interface RepoAskResult {
   }>;
   answer: string;
 }
+
+export interface ReportSection {
+  title: string;
+  content: string;
+  sourceFiles: string[];
+}
+
+export interface RepositoryReport {
+  projectSummary: string;
+  sections: ReportSection[];
+  metadata: {
+    totalFiles: number;
+    analyzedFiles: number;
+    missingInfo: string[];
+  };
+}
