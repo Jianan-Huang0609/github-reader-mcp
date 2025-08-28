@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "github-reader": {
+      "command": "node",
+      "args": ["./dist/index.js"],
+      "env": {
+        "GITHUB_TOKEN": "your_github_token_here"
+      }
+    }
+  }
+}
