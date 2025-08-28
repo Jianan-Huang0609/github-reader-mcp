@@ -1,6 +1,6 @@
 # GitHub Reader MCP Server
 
-[![CI](https://github.com/your-username/github-reader-mcp/workflows/CI/badge.svg)](https://github.com/your-username/github-reader-mcp/actions)
+[![CI](https://github.com/Jianan-Huang0609/github-reader-mcp/workflows/CI/badge.svg)](https://github.com/Jianan-Huang0609/github-reader-mcp/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![npm version](https://badge.fury.io/js/github-reader-mcp.svg)](https://badge.fury.io/js/github-reader-mcp)
 
@@ -149,7 +149,7 @@ maxFileBytes: 200 * 1024 // Maximum file size (200KB)
 ### From Source
 
 ```bash
-git clone https://github.com/your-username/github-reader-mcp.git
+git clone https://github.com/Jianan-Huang0609/github-reader-mcp.git
 cd github-reader-mcp
 npm install
 npm run build
@@ -165,7 +165,7 @@ npm install -g github-reader-mcp
 
 ```bash
 # Clone repository
-git clone https://github.com/your-username/github-reader-mcp.git
+git clone https://github.com/Jianan-Huang0609/github-reader-mcp.git
 cd github-reader-mcp
 
 # Install dependencies
@@ -210,9 +210,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📞 Support
 
-- 📧 Email: your.email@example.com
-- 🐛 Issues: [GitHub Issues](https://github.com/your-username/github-reader-mcp/issues)
-- 📖 Documentation: [GitHub Wiki](https://github.com/your-username/github-reader-mcp/wiki)
+- 📧 Email: jianan.huang@example.com
+- 🐛 Issues: [GitHub Issues](https://github.com/Jianan-Huang0609/github-reader-mcp/issues)
+- 📖 Documentation: [GitHub Wiki](https://github.com/Jianan-Huang0609/github-reader-mcp/wiki)
 
 ---
 
